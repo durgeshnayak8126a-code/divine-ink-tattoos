@@ -49,3 +49,5 @@ jobs:
         run: npm run build
       - name: Validate guide pages
         run: node scripts/verify-guide-pages.mjs
+      - name: Validate canonical business identity on public pages
+        run: node scripts/verify-jsonld-identities.mjs
