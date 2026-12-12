@@ -55,7 +55,7 @@ export default function GuidePage() {
           <div className="service-grid">
             {guide.related.map((relatedSlug) => {
               const related = guidePageMap.get(relatedSlug);
-              return related ? <article className="service-card" key={relatedSlug}><h3>{related.title}</h3><p>{related.description}</p><Link className="text-link" to={\`/guides/\${related.slug}/\`}>Read guide</Link></article> : null;
+              return related ? <article className="service-card" key={relatedSlug}><h3>{related.title}</h3><p>{related.description}</p><Link className="text-link" to={`/guides/${related.slug}/`}>Read guide</Link></article> : null;
             })}
           </div>
           <p><Link className="text-link" to="/">Return to Divine Ink homepage</Link></p>
