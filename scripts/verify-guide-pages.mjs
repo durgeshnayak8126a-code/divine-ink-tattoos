@@ -36,8 +36,9 @@ for (const guide of guidePages) {
 
   const scripts = html.split('<script type="application/ld+json">').slice(1).map((block) => block.split('</script>')[0]);
   const entities = [];
+  for (const [index, script] of scripts.entries()) {
     try {
-      const parsed = JSON.parse(match[1]);
+      const parsed = JSON.parse(script);
       if (Array.isArray(parsed)) entities.push(...parsed);
       else if (Array.isArray(parsed?.['@graph'])) entities.push(...parsed['@graph']);
       else entities.push(parsed);
@@ -45,6 +46,7 @@ for (const guide of guidePages) {
       failures.push(`Invalid JSON-LD block ${index + 1} on ${route}: ${error.message}.`);
     }
   }
+
   expect(entities.some((entity) => entity?.['@type'] === 'Article' && entity?.['@id'] === `${expectedUrl}#article`), `Article schema missing on ${route}.`);
   expect(entities.some((entity) => entity?.['@type'] === 'FAQPage' && entity?.['@id'] === `${expectedUrl}#faq`), `FAQ schema missing on ${route}.`);
   expect(entities.some((entity) => entity?.['@type'] === 'BreadcrumbList' && entity?.['@id'] === `${expectedUrl}#breadcrumb`), `Breadcrumb schema missing on ${route}.`);
