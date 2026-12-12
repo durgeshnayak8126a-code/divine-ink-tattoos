@@ -38,7 +38,7 @@ for (const guide of guidePages) {
   html = replaceMeta(html, 'name', 'twitter:title', guide.metaTitle);
   html = replaceMeta(html, 'name', 'twitter:description', guide.description);
   html = replaceMeta(html, 'name', 'twitter:image', socialImage);
-  html = html.replace('</head>', `<script type="application/ld+json">${JSON.stringify(schema).replaceAll('<', '\\\\u003c')}</script></head>`);
+  html = html.replace('</head>', `<script type="application/ld+json">${JSON.stringify(schema)}</script></head>`);
   const directory = resolve(distDirectory, 'guides', guide.slug);
   await mkdir(directory, { recursive: true });
   await writeFile(resolve(directory, 'index.html'), html, 'utf8');
