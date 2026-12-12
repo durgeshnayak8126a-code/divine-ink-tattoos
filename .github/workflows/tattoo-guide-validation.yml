@@ -1,0 +1,29 @@
+name: Tattoo Guide Validation
+
+on:
+  pull_request:
+    branches:
+      - phase-2-gallery-cms
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  guides:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.12.0
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Build static pages
+        run: npm run build
+      - name: Validate guide pages
+        run: node scripts/verify-guide-pages.mjs
