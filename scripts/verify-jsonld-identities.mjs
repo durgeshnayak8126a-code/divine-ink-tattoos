@@ -2,10 +2,15 @@ import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { locationPages } from '../src/locationData.js';
 import { servicePages } from '../src/serviceData.js';
+import { guidePages } from '../src/guideData.js';
 
 const publicPages = [
   ['/', 'index.html'],
   ['/studio/', 'studio/index.html'],
+  ...guidePages.map((page) => [
+    `/guides/${page.slug}/`,
+    `guides/${page.slug}/index.html`,
+  ]),
   ...servicePages.map((page) => [
     `/services/${page.slug}/`,
     `services/${page.slug}/index.html`,
