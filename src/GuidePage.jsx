@@ -41,7 +41,7 @@ export default function GuidePage() {
           <div className="faq-list">
             {guide.faqs.map(([question, answer]) => (
               <article className="open" key={question}>
-                <button type="button" aria-expanded="true"><span>{question}</span></button>
+                <h3 style={{ padding: '24px 0', margin: 0, color: 'white' }}>{question}</h3>
                 <div className="faq-answer" style={{ maxHeight: 'none' }}><p>{answer}</p></div>
               </article>
             ))}
