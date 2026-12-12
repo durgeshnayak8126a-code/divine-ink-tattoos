@@ -34,9 +34,8 @@ for (const guide of guidePages) {
   }
   expect(sitemap.includes(`<loc>${expectedUrl}</loc>`), `Sitemap entry missing for ${route}.`);
 
-  const scripts = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/gi)];
+  const scripts = html.split('<script type="application/ld+json">').slice(1).map((block) => block.split('</script>')[0]);
   const entities = [];
-  for (const [index, match] of scripts.entries()) {
     try {
       const parsed = JSON.parse(match[1]);
       if (Array.isArray(parsed)) entities.push(...parsed);
