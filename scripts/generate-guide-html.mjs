@@ -17,6 +17,23 @@ function replaceMeta(html, attribute, key, content) {
   return html.replace(pattern, `<meta ${attribute}="${key}" content="${escapeAttribute(content)}">`);
 }
 
+function escapeHtml(value) {
+  return String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
+}
+
+function renderGuideContent(guide) {
+  const sections = guide.sections.map((section) =>
+    '<section><h2>' + escapeHtml(section.heading) + '</h2>' + section.paragraphs.map((paragraph) => '<p>' + escapeHtml(paragraph) + '</p>').join('') + '</section>',
+  ).join('');
+  const faqs = guide.faqs.map(([question, answer]) =>
+    '<article><h3>' + escapeHtml(question) + '</h3><p>' + escapeHtml(answer) + '</p></article>',
+  ).join('');
+  const related = guide.related.map((slug) => {
+    const relatedGuide = guidePages.find((item) => item.slug === slug);
+    return relatedGuide ? '<li><a href="/guides/' + relatedGuide.slug + '/">' + escapeHtml(relatedGuide.title) + '</a></li>' : '';
+  }).join('');
+  return '<main><article><header><p>Tattoo Planning Guide · Gurgaon</p><h1>' + escapeHtml(guide.title) + '</h1><p>' + escapeHtml(guide.intro) + '</p></header>' + sections + '<section><h2>Frequently asked questions</h2>' + faqs + '</section><nav aria-label="Related tattoo guides"><h2>Related guides</h2><ul>' + related + '</ul></nav><p><a href="/">Return to Divine Ink homepage</a></p></article></main>';
+}
 for (const guide of guidePages) {
   const canonical = `${site}/guides/${guide.slug}/`;
   const schema = [
@@ -39,6 +56,7 @@ for (const guide of guidePages) {
   html = replaceMeta(html, 'name', 'twitter:description', guide.description);
   html = replaceMeta(html, 'name', 'twitter:image', socialImage);
   html = html.replace('</head>', `<script type="application/ld+json">${JSON.stringify(schema)}</script></head>`);
+  html = html.replace('<div id="root"></div>', '<div id="root">' + renderGuideContent(guide) + '</div>');
   const directory = resolve(distDirectory, 'guides', guide.slug);
   await mkdir(directory, { recursive: true });
   await writeFile(resolve(directory, 'index.html'), html, 'utf8');
