@@ -3,6 +3,7 @@ import { writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { locationPages } from '../src/locationData.js';
 import { servicePages } from '../src/serviceData.js';
+import { guidePages } from '../src/guideData.js';
 
 const siteUrl = 'https://divineinktattoos.in';
 const distSitemap = resolve('dist', 'sitemap.xml');
@@ -57,6 +58,8 @@ const serviceLastmod = latestGitDate([
   'scripts/generate-service-html.mjs',
 ]);
 
+const guideLastmod = latestGitDate(['src/guideData.js', 'src/GuidePage.jsx', 'src/GuideSeoManager.jsx', 'scripts/generate-guide-html.mjs']);
+
 const locationLastmod = latestGitDate([
   'src/locationData.js',
   'src/LocationPage.jsx',
@@ -68,6 +71,7 @@ const entries = [
   urlEntry('/', homepageLastmod),
   urlEntry('/studio/', studioLastmod),
   ...servicePages.map((service) => urlEntry(`/services/${service.slug}/`, serviceLastmod)),
+  ...guidePages.map((guide) => urlEntry(`/guides/${guide.slug}/`, guideLastmod)),
   ...locationPages.map((location) => urlEntry(`/locations/${location.slug}/`, locationLastmod)),
   urlEntry('/tattoo-shop-near-me-gurgaon/', latestGitDate(['public/tattoo-shop-near-me-gurgaon/index.html'])),
 ];

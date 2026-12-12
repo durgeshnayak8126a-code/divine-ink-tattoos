@@ -5,9 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/generate-service-html.mjs && node scripts/generate-location-html.mjs && node scripts/generate-studio-html.mjs && node scripts/generate-admin-html.mjs && node scripts/generate-sitemap.mjs",
+    "build": "vite build && node scripts/generate-service-html.mjs && node scripts/generate-guide-html.mjs && node scripts/generate-location-html.mjs && node scripts/generate-studio-html.mjs && node scripts/generate-admin-html.mjs && node scripts/generate-sitemap.mjs",
     "check": "npm run build && node scripts/verify-production-build.mjs && node scripts/verify-jsonld-identities.mjs",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "check:guides": "npm run build && node scripts/verify-guide-pages.mjs"
   },
   "dependencies": {
     "@vitejs/plugin-react": "6.0.3",
