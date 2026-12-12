@@ -2,6 +2,7 @@ import { access, readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { locationPages } from '../src/locationData.js';
 import { servicePages } from '../src/serviceData.js';
+import { guidePages } from '../src/guideData.js';
 
 const dist = resolve('dist');
 const failures = [];
@@ -86,6 +87,7 @@ function validateRelated(items, itemLabel) {
 
 expectUnique(servicePages.map((item) => item.slug), 'Service slugs');
 expectUnique(locationPages.map((item) => item.slug), 'Location slugs');
+expectUnique(guidePages.map((item) => item.slug), 'Guide slugs');
 expectUnique(servicePages.map((item) => item.metaTitle), 'Service SEO titles');
 expectUnique(locationPages.map((item) => item.metaTitle), 'Location SEO titles');
 expectUnique(servicePages.map((item) => item.description), 'Service SEO descriptions');
@@ -95,6 +97,7 @@ expect(servicePages.every((item) => item.metaTitle && item.description), 'Every 
 expect(locationPages.every((item) => item.metaTitle && item.description), 'Every location page must have SEO title and description.');
 validateRelated(servicePages, 'Service');
 validateRelated(locationPages, 'Location');
+validateRelated(guidePages, 'Guide');
 
 const homepageIdentitySource = await read(resolve('src', 'App.jsx'));
 expect(
@@ -252,6 +255,22 @@ if (await exists(homepagePath)) {
   );
 }
 
+for (const guide of guidePages) {
+  const pagePath = resolve(dist, 'guides', guide.slug, 'index.html');
+  expect(await exists(pagePath), `Missing generated guide page: ${guide.slug}.`);
+  if (!(await exists(pagePath))) continue;
+  const html = await read(pagePath);
+  const canonical = `https://divineinktattoos.in/guides/${guide.slug}/`;
+  expect(html.includes(`<title>${guide.metaTitle}</title>`), `Wrong SEO title for guide ${guide.slug}.`);
+  expect(html.includes(`<meta name="description" content="${guide.description}">`), `Wrong SEO description for guide ${guide.slug}.`);
+  expect(html.includes(`rel="canonical" href="${canonical}"`), `Wrong canonical for guide ${guide.slug}.`);
+  expect(html.includes('name="robots" content="index, follow'), `Guide ${guide.slug} must be indexable.`);
+  const entities = getJsonLdEntities(html);
+  expect(entities.some((entity) => entity?.['@type'] === 'Article' && entity?.['@id'] === `${canonical}#article`), `Article schema missing for guide ${guide.slug}.`);
+  expect(entities.some((entity) => entity?.['@type'] === 'FAQPage' && entity?.['@id'] === `${canonical}#faq`), `FAQ schema missing for guide ${guide.slug}.`);
+  expect(entities.some((entity) => entity?.['@type'] === 'BreadcrumbList' && entity?.['@id'] === `${canonical}#breadcrumb`), `Breadcrumb schema missing for guide ${guide.slug}.`);
+}
+
 for (const service of servicePages) {
   const pagePath = resolve(dist, 'services', service.slug, 'index.html');
   expect(await exists(pagePath), `Missing generated service page: ${service.slug}.`);
@@ -395,6 +414,7 @@ if (await exists(sitemapPath)) {
     'https://divineinktattoos.in/',
     'https://divineinktattoos.in/studio/',
     ...servicePages.map((service) => `https://divineinktattoos.in/services/${service.slug}/`),
+    ...guidePages.map((guide) => `https://divineinktattoos.in/guides/${guide.slug}/`),
     ...locationPages.map((location) => `https://divineinktattoos.in/locations/${location.slug}/`),
     'https://divineinktattoos.in/tattoo-shop-near-me-gurgaon/',
   ];
@@ -524,4 +544,4 @@ if (failures.length) {
   process.exit(1);
 }
 
-console.log(`Regression check passed: ${servicePages.length} service pages, ${locationPages.length} location pages, ${adminRoutes.length} admin routes, sitemap, robots, SEO locks, reviews loader, and critical business details verified.`);
+console.log(`Regression check passed: ${servicePages.length} service pages, ${guidePages.length} guide pages, ${locationPages.length} location pages, ${adminRoutes.length} admin routes, sitemap, robots, SEO locks, reviews loader, and critical business details verified.`);
