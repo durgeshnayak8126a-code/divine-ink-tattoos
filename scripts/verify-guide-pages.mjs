@@ -6,6 +6,7 @@ const failures = [];
 const expect = (condition, message) => { if (!condition) failures.push(message); };
 
 const sitemap = await readFile(resolve('dist/sitemap.xml'), 'utf8');
+const llms = await readFile(resolve('dist/llms.txt'), 'utf8');
 
 for (const guide of guidePages) {
   const route = `/guides/${guide.slug}/`;
@@ -33,6 +34,7 @@ for (const guide of guidePages) {
     expect(html.includes(question) && html.includes(answer), `FAQ content missing on ${route}: ${question}.`);
   }
   expect(sitemap.includes(`<loc>${expectedUrl}</loc>`), `Sitemap entry missing for ${route}.`);
+  expect(llms.includes(`](${expectedUrl})`), `AI-readable llms.txt entry missing for ${route}.`);
 
   const scripts = html.split('<script type="application/ld+json">').slice(1).map((block) => block.split('</script>')[0]);
   const entities = [];
@@ -59,4 +61,4 @@ if (failures.length) {
   process.exit(1);
 }
 
-console.log(`Tattoo guide validation passed: ${guidePages.length} generated pages, visible content, SEO metadata, sitemap entries and structured data.`);
+console.log(`Tattoo guide validation passed: ${guidePages.length} generated pages, visible content, SEO metadata, sitemap and llms.txt entries, and structured data.`);
